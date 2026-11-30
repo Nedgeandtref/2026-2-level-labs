@@ -557,8 +557,29 @@ class GreedyTextGenerator:
             return None
 
         encoded_prompt = self._text_processor.encode(prompt)
-        if encoded_prompt is None:
+        if not encoded_prompt:
             return None
+
+
+        context_length = self._model.get_n_gram_size() - 1
+        context = encoded_prompt[-context_length:] if context_length > 0 else ()
+        generated_tokens = list(encoded_prompt)
+
+        for i in range(seq_len):
+            candidates = self._model.generate_next_token(context)
+            if not candidates:
+                break
+            best_token = max(candidates.keys(), key=lambda token: (candidates[token], token))
+            generated_tokens.append(best_token)
+            if context_length > 0:
+                context = tuple(generated_tokens[-context_length:])
+            else:
+                context = ()
+
+        decoded_text = self._text_processor.decode(tuple(generated_tokens))
+
+        return decoded_text
+
 
 
 
