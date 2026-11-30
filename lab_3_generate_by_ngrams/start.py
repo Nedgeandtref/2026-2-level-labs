@@ -43,7 +43,6 @@ def main() -> None:
     model = NGramLanguageModel(encoded_text, 7)
     print('Model built:', model.build())
 
-    print('\nMark 6 task')
 
     greedy_generator = GreedyTextGenerator(model, text_processor)
     generated_text = greedy_generator.run('Vernon', 51)
