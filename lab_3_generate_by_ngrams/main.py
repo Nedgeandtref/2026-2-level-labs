@@ -286,7 +286,7 @@ class TextProcessor:
         if not cleaned:
             return None
 
-        final = cleaned[0].upper() + cleaned[1:]
+        final = cleaned.capitalize()
         if final[-1] != ".":
             final += "."
 
