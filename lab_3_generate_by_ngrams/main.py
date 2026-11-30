@@ -368,6 +368,11 @@ class NGramLanguageModel:
             encoded_corpus (tuple | None): Encoded text
             n_gram_size (int): A size of n-grams to use for language modelling
         """
+        self._encoded_corpus = encoded_corpus
+        self.__n_gram_size = n_gram_size
+        self._n_gram_frequencies = {}
+
+
 
     def get_n_gram_size(self) -> int:  # type: ignore[empty-body]
         """
@@ -376,6 +381,8 @@ class NGramLanguageModel:
         Returns:
             int: Size of stored n_grams
         """
+        return self.__n_gram_size
+
 
     def set_n_grams(self, frequencies: dict) -> None:
         """
@@ -397,6 +404,36 @@ class NGramLanguageModel:
         In case of corrupt input arguments or methods used return None,
         False is returned
         """
+        if (
+            not isinstance(self._encoded_corpus, tuple)
+            or not self._encoded_corpus
+            or any(not isinstance(i, int) or isinstance(i, bool) for i in self._encoded_corpus)
+        ):
+            return False
+
+        n_grams = self._extract_n_grams(self._encoded_corpus)
+        if not n_grams:
+            return False
+
+        numerator = {}
+        contexts = {}
+
+        for n_gram in n_grams:
+            numerator[n_gram] = numerator.get(n_gram, 0) + 1
+            context = n_gram[:-1]
+            contexts[context] = contexts.get(context, 0) + 1
+
+        freq = {}
+        for n_gram, value in numerator.items():
+            freq[n_gram] = value / contexts[n_gram[:-1]]
+
+        self._n_gram_frequencies = freq
+
+        return True
+
+
+
+
 
     def generate_next_token(self, sequence: tuple[int, ...]) -> dict | None:
         """
@@ -410,6 +447,32 @@ class NGramLanguageModel:
 
         In case of corrupt input arguments, None is returned
         """
+        if not isinstance(sequence, tuple) or not sequence:
+            return None
+
+        if any(not isinstance(i, int) or isinstance(i, bool) for i in sequence):
+            return None
+
+        if not isinstance(self._n_gram_frequencies, dict) or not self._n_gram_frequencies:
+            return None
+
+
+        context_length = self.__n_gram_size - 1
+        if len(sequence) < context_length:
+            return None
+
+        context = sequence[-context_length:]
+        mb_next = {}
+
+        for n_gram, freq in self._n_gram_frequencies.items():
+            if n_gram[:-1] == context:
+                token = n_gram[-1]
+                mb_next[token] = freq
+
+        return mb_next
+
+
+
 
     def _extract_n_grams(
         self, encoded_corpus: tuple[int, ...]
@@ -425,6 +488,31 @@ class NGramLanguageModel:
 
         In case of corrupt input arguments, None is returned
         """
+        if not isinstance(encoded_corpus, tuple) or not encoded_corpus:
+            return None
+
+        if any(not isinstance(i, int) or isinstance(i, bool) for i in encoded_corpus):
+            return None
+
+        if (
+            not isinstance(self.__n_gram_size, int)
+            or isinstance(self.__n_gram_size, bool)
+            or self.__n_gram_size < 2
+        ):
+            return None
+
+        if len(encoded_corpus) < self.__n_gram_size:
+            return None
+
+        ext_n_grams = []
+        for i in range(len(encoded_corpus) - self.__n_gram_size + 1):
+            n_gram = encoded_corpus[i:i + self.__n_gram_size]
+            ext_n_grams.append(n_gram)
+
+        return tuple(ext_n_grams)
+
+
+
 
 
 class GreedyTextGenerator:
@@ -444,6 +532,9 @@ class GreedyTextGenerator:
             language_model (NGramLanguageModel): A language model to use for text generation
             text_processor (TextProcessor): A TextProcessor instance to handle text processing
         """
+        self._model = language_model
+        self._text_processor = text_processor
+
 
     def run(self, prompt: str, seq_len: int) -> str | None:
         """
@@ -459,6 +550,17 @@ class GreedyTextGenerator:
         In case of corrupt input arguments or methods used return None,
         None is returned
         """
+        if not isinstance(prompt, str) or not prompt:
+            return None
+
+        if not isinstance(seq_len, int) or isinstance(seq_len, bool) or seq_len <= 0:
+            return None
+
+        encoded_prompt = self._text_processor.encode(prompt)
+        if encoded_prompt is None:
+            return None
+
+
 
 
 class BeamSearcher:
