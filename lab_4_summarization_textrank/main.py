@@ -20,14 +20,11 @@ EncodedSentence = tuple[int, ...]
 
 class IncorrectArgumentError(ValueError):
     """Raised when a provided input has an invalid type or value."""
-    if not isinstance(text, str):
-        raise IncorrectArgumentError("Eeeeeeow, what's this")
+
 
 
 class TextGraphError(IncorrectArgumentError):
     """Raised when an invalid graph operation or vertex lookup occurs."""
-    if not isinstance(position, int) or isinstance(position, bool):
-        raise IncorrectArgumentError("Eeeeeeow, what's this")
 
 
 
@@ -51,10 +48,10 @@ class Sentence:
             position (int): Position of the sentence in the text.
         """
         if not isinstance(text, str):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError("Incorrect input value")
 
         if not isinstance(position, int):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError("Incorrect input value")
 
         self._text = text
         self._position = position
@@ -138,9 +135,9 @@ class Sentence:
         """
         if not (
             isinstance(encoded_sentence, tuple)
-            and all(isinstance, item, int) for item in encoded_sentence
+            and all(isinstance(item, int) for item in encoded_sentence)
         ):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError("Incorrect input value")
 
         self._encoded = encoded_sentence
 
@@ -153,9 +150,9 @@ class Sentence:
         """
         if not (
             isinstance(preprocessed_sentence, tuple)
-            and all(isinstance, item, str) for item in preprocessed_sentence
+            and all(isinstance(item, str) for item in preprocessed_sentence)
         ):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError("Incorrect input value")
 
         self._preprocessed = preprocessed_sentence
 
@@ -182,13 +179,13 @@ class SentencePreprocessor:
             or isinstance(stop_words, str)
             or not all(isinstance(word, str) for word in stop_words)
         ):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError("Incorrect input value")
 
         if (
             not isinstance(punctuation, Sequence)
             or not all(isinstance(symbol, str) for symbol in punctuation)
         ):
-            raise IncorrectArgumentError
+            raise IncorrectArgumentError("Incorrect input value")
 
 
         self._stop_words = stop_words
