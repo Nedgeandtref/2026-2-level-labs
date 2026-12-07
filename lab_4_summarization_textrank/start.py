@@ -7,7 +7,6 @@ TextRank summarizer starter
 from lab_4_summarization_textrank.main import (
     SentenceEncoder,
     SentencePreprocessor,
-
 )
 
 
@@ -31,10 +30,10 @@ def main() -> None:
     sentence = sentence_preprocessor.get_sentences(text)
 
     sentence_encoder = SentenceEncoder()
-    sentence_encoder.encode_sentences(sentences)
+    sentence_encoder.encode_sentences(sentence)
 
-    for sentence in sentences:
-        print(sentence.get_preprocessed())
+    for s in sentence:
+        print(s.get_preprocessed())
 
     result = sentence_encoder
     assert result
