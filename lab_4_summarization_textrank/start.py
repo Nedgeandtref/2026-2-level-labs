@@ -31,7 +31,7 @@ def main() -> None:
     sentence = sentence_preprocessor.get_sentences(text)
 
     sentence_encoder = SentenceEncoder()
-    sentence_encoder.encode_sentences(sentence)
+    sentence_encoder.encode_sentences(sentences)
 
     for sentence in sentences:
         print(sentence.get_preprocessed())
