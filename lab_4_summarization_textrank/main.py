@@ -427,17 +427,17 @@ class SentenceEncoder:
 
 
 
-    def calculate_similarity(sequence: Sequence, other_sequence: Sequence) -> float:
-        """
-        Calculates the similarity between two sequences using the Jaccard index.
+def calculate_similarity(sequence: Sequence, other_sequence: Sequence) -> float:
+    """
+    Calculates the similarity between two sequences using the Jaccard index.
 
-        Args:
-            sequence (Sequence): First sequence of items.
-            other_sequence (Sequence): Second sequence of items.
+    Args:
+        sequence (Sequence): First sequence of items.
+        other_sequence (Sequence): Second sequence of items.
 
-        Returns:
-            float: Jaccard similarity score between the two sequences.
-        """
+    Returns:
+        float: Jaccard similarity score between the two sequences.
+    """
 
 
 class TextGraph:
