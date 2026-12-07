@@ -33,9 +33,10 @@ def main() -> None:
     sentence_encoder = SentenceEncoder()
     sentence_encoder.encode_sentences(sentence)
 
+    for sentence in sentences:
+        print(sentence.get_preprocessed())
 
-
-    result = None
+    result = sentence_encoder
     assert result
 
 
