@@ -198,7 +198,10 @@ class SentencePreprocessor:
         Returns:
             str: String representation of the preprocessor.
         """
-        return f"SentencePrepocessor"
+        return (
+            f"SentencePreprocessor(stop_words={len(self._stop_words)},"
+            f" punctuation={len(self._punctuation)})"
+        )
 
     def _clean_and_tokenize(self, text: str) -> tuple[str, ...]:
         """
@@ -240,6 +243,44 @@ class SentencePreprocessor:
         Returns:
             tuple[Sentence, ...]: Sequence of sentences extracted from the text.
         """
+        if not isinstance(text, str):
+            raise IncorrectArgumentError("Incorrect input value")
+
+        text = " ".join(text.split())
+
+        sentences = []
+        start = 0
+
+        for index, symbol in enumerate(text):
+            if symbol in ".!?":
+                add = text[index + 1:].lstrip()
+
+                if add and add[0].isupper():
+                    added_text = text[start:index + 1].strip()
+
+                    if added_text:
+                        sentences.append(
+                            Sentence(added_text, len(sentences))
+                        )
+
+                    start = index + 1
+
+        end_sentence = text[start:].strip()
+
+        if end_sentence:
+            sentences.append(
+                Sentence(end_sentence, len(sentences))
+            )
+
+        return tuple(sentences)
+
+
+
+
+
+
+
+
 
     def get_sentences(self, text: str) -> tuple[Sentence, ...]:
         """
