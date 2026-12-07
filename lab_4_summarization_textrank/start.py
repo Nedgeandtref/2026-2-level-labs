@@ -29,7 +29,6 @@ def main() -> None:
     punctuation = (".", ",", "!", "?")
     sentence_preprocessor = SentencePreprocessor(stop_words, punctuation)
     sentence = sentence_preprocessor.get_sentences(text)
-    sentence_preprocessor.preprocess_sentences(sentences)
 
     sentence_encoder = SentenceEncoder()
     sentence_encoder.encode_sentences(sentence)
