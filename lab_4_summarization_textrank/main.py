@@ -69,8 +69,7 @@ class Sentence:
             bool: True if both are Sentence instances with the same text and position,
               otherwise False.
         """
-        if not isinstance(other, object):
-            raise IncorrectArgumentError
+
 
     def __hash__(self) -> int:
         """
